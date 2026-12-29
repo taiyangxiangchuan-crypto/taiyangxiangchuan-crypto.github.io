@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>積立設計キット 無料お試し版</title>
+<style>
+:root{
+  --navy:#10264F; --blue:#1290FF; --ice:#EAF6FF; --input:#FFF7E0; --calc:#E3F2FD;
+  --line:#B0C4DE; --text:#1F2A3D; --muted:#5A6678; --warn:#B3261E;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#F6F9FC;color:var(--text);line-height:1.6;
+  font-family:"Meiryo","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans CJK JP","Noto Sans JP",sans-serif}
+.app{max-width:880px;margin:0 auto;padding:16px}
+.disclaimer{margin:0 0 12px;padding:10px 14px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--navy);font-size:.875rem}
+header{background:var(--navy);color:#fff;padding:18px 20px;border-radius:8px 8px 0 0}
+h1{margin:0;font-size:1.4rem;line-height:1.4}
+header p{margin:6px 0 0;font-size:.875rem;color:#DCE8F8}
+.trial{margin:12px 0;padding:12px 16px;background:var(--ice);color:var(--navy);border-left:6px solid var(--blue);border-radius:6px}
+.trial b{display:block;font-size:1.15rem;line-height:1.5}
+.trial span{display:block;margin-top:2px;font-size:.9375rem}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px}
+button{font:inherit;font-size:.9375rem;font-weight:bold;min-height:44px;padding:8px 18px;border-radius:6px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+button.danger{border-color:var(--warn);color:var(--warn)}
+button:hover{opacity:.85}
+:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.save{flex-basis:100%;margin:0;font-size:.8125rem;color:var(--muted)}
+section{margin-top:20px;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+h2{margin:0;padding:10px 16px;background:var(--ice);color:var(--navy);font-size:1.05rem;line-height:1.5}
+.row{display:grid;grid-template-columns:210px minmax(0,1fr) 220px;border-top:1px solid var(--line)}
+.row>label,.row>.label{padding:10px 8px 10px 16px;font-weight:bold;font-size:.9375rem;align-self:center}
+.field{padding:8px;background:var(--input);min-width:0}
+.calc .field{background:var(--calc);color:var(--navy);font-weight:bold;font-size:1.1rem;padding:10px 16px;overflow-wrap:anywhere}
+.note{margin:0;padding:10px 12px;font-size:.8125rem;color:var(--muted);align-self:center}
+.in{display:flex;align-items:center;gap:8px}
+input{font:inherit;font-size:1rem;width:100%;min-width:0;padding:8px 10px;border:1px solid #C9B98A;border-radius:5px;background:var(--input);color:var(--text)}
+input[type=number]{text-align:right}
+.unit{white-space:nowrap;font-size:.9375rem}
+.read{display:block;text-align:right;font-size:.875rem;color:var(--navy);font-weight:bold;padding-top:4px}
+.read:empty{display:none}
+.read.err,.alert{color:var(--warn)}
+.alert{margin:0;padding:10px 16px;font-size:.875rem;font-weight:bold;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+
+@media(max-width:720px){
+  .app{padding:10px}
+  h1{font-size:1.2rem}
+  .trial{padding:10px 12px}
+  .row{grid-template-columns:minmax(0,1fr)}
+  .row>label,.row>.label{padding:10px 14px 4px}
+  .row>.field{margin:0 14px;border-radius:5px;padding:0;background:none}
+  .calc>.field{background:var(--calc);padding:8px 12px}
+  .note{padding:4px 14px 10px}
+  .note:empty{padding:0 0 10px}
+  .toolbar button{flex:1 1 auto;padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <p class="disclaimer">このアプリは設計のための道具で、特定の金融商品の購入を勧めるものではありません</p>
+  <header>
+    <h1>積立設計キット 無料お試し版</h1>
+    <div class="trial"><b>無料お試し版</b><span>製品版では、目的・期間の設計、積立シミュレーション、下がった時のルール設計まで使えます</span></div>
+    <p>黄色の欄に自分の数字を入れてください。水色の欄は自動計算です。</p>
+  </header>
+  <div class="toolbar">
+    <button type="button" class="danger" id="btnReset">リセット</button>
+    <p class="save" id="saveMsg">入力内容は、お使いのブラウザの中だけに自動保存されます。</p>
+  </div>
+
+  <section>
+    <h2>表3｜生活防衛資金 ― 先に守りを固める</h2>
+    <div class="row"><label for="living">毎月の生活費</label><div class="field"><div class="in"><input type="number" inputmode="numeric" min="0" step="1000" id="living" data-key="living"><span class="unit">円</span></div><output class="read" data-read="living"></output></div><p class="note">家賃・食費・光熱費など月の支出合計</p></div>
+    <div class="row"><label for="guard">守りたい月数</label><div class="field"><div class="in"><input type="number" inputmode="decimal" min="0" max="120" step="1" id="guard" data-key="guard"><span class="unit">か月分</span></div><output class="read" data-read="guard"></output></div><p class="note">目安は6か月分</p></div>
+    <div class="row calc"><span class="label">必要な生活防衛資金</span><output class="field" id="oNeed"></output><p class="note">自動計算＝生活費×月数</p></div>
+    <div class="row"><label for="savings">今ある預金額</label><div class="field"><div class="in"><input type="number" inputmode="numeric" min="0" step="10000" id="savings" data-key="savings"><span class="unit">円</span></div><output class="read" data-read="savings"></output></div><p class="note"></p></div>
+    <div class="row calc"><span class="label">あと必要な金額</span><output class="field" id="oShort"></output><p class="note">自動計算。これが貯まるまでは積立は少額から</p></div>
+  </section>
+
+  <section>
+    <h2>表4｜毎月の上限 ― 無理なく続く金額</h2>
+    <div class="row"><label for="income">手取り月収</label><div class="field"><div class="in"><input type="number" inputmode="numeric" min="0" step="1000" id="income" data-key="income"><span class="unit">円</span></div><output class="read" data-read="income"></output></div><p class="note"></p></div>
+    <div class="row"><label for="fixed">固定費（家賃・通信など）</label><div class="field"><div class="in"><input type="number" inputmode="numeric" min="0" step="1000" id="fixed" data-key="fixed"><span class="unit">円</span></div><output class="read" data-read="fixed"></output></div><p class="note"></p></div>
+    <div class="row"><label for="variable">変動費の目安（食費など）</label><div class="field"><div class="in"><input type="number" inputmode="numeric" min="0" step="1000" id="variable" data-key="variable"><span class="unit">円</span></div><output class="read" data-read="variable"></output></div><p class="note"></p></div>
+    <div class="row"><label for="reserve">生活防衛資金への貯蓄</label><div class="field"><div class="in"><input type="number" inputmode="numeric" min="0" step="1000" id="reserve" data-key="reserve"><span class="unit">円</span></div><output class="read" data-read="reserve"></output></div><p class="note">表3が満ちたら0にして積立へ回す</p></div>
+    <div class="row calc"><span class="label">積立に回せる上限</span><output class="field" id="oCap"></output><p class="note">自動計算＝手取り−固定費−変動費−貯蓄</p></div>
+    <div class="row"><label for="monthly">実際に積み立てる金額</label><div class="field"><div class="in"><input type="number" inputmode="numeric" min="0" step="1000" id="monthly" data-key="monthly"><span class="unit">円</span></div><output class="read" data-read="monthly"></output></div><p class="note">毎月の金額。上限以下で決める</p></div>
+    <p class="alert" id="capAlert" role="status" hidden></p>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* ===== 入力の定義 ===== */
+const STORAGE_KEY = "tsumitate-kit-trial-v1";
+const MONEY = { min: 0, max: 1e12, unit: "円" };
+const NUMERIC = {
+  living: MONEY, savings: MONEY, income: MONEY,
+  fixed: MONEY, variable: MONEY, reserve: MONEY, monthly: MONEY,
+  guard: { min: 0, max: 120, unit: "か月" }
+};
+const DEFAULTS = {
+  living: "", guard: "6", savings: "",
+  income: "", fixed: "", variable: "", reserve: "", monthly: ""
+};
+
+let state = Object.assign({}, DEFAULTS);
+const $ = id => document.getElementById(id);
+const inputs = Array.from(document.querySelectorAll("[data-key]"));
+
+/* ===== 表示用の整形 ===== */
+const yen = n => (n < 0 ? "−" : "") + Math.abs(Math.round(n)).toLocaleString("ja-JP") + "円";
+const yenOr = n => n === null ? "—" : yen(n);
+
+// 未入力・範囲外は null（範囲外は計算に使わず、欄の下に理由を出す）
+function num(key) {
+  if (state[key] === "") return null;
+  const n = Number(state[key]), d = NUMERIC[key];
+  return Number.isFinite(n) && n >= d.min && n <= d.max ? n : null;
+}
+
+function compute() {
+  const v = {};
+  Object.keys(NUMERIC).forEach(k => { v[k] = num(k); });
+  const need = v.living === null || v.guard === null ? null : v.living * v.guard;
+  const short = need === null ? null : Math.max(need - (v.savings || 0), 0);
+  const cap = v.income === null ? null
+    : v.income - (v.fixed || 0) - (v.variable || 0) - (v.reserve || 0);
+  return { v, need, short, cap };
+}
+
+/* ===== 画面の更新 ===== */
+function render() {
+  const c = compute(), v = c.v;
+  document.querySelectorAll("[data-read]").forEach(o => {
+    const k = o.dataset.read, d = NUMERIC[k], bad = state[k] !== "" && v[k] === null;
+    o.classList.toggle("err", bad);
+    o.textContent = bad
+      ? (d === MONEY ? "0円以上、1兆円以下で入れてください" : `${d.min}〜${d.max}${d.unit}で入れてください`)
+      : d === MONEY && v[k] !== null ? yen(v[k]) : "";
+  });
+  $("oNeed").textContent = yenOr(c.need);
+  $("oShort").textContent = yenOr(c.short);
+  $("oCap").textContent = yenOr(c.cap);
+
+  let alert = "";
+  if (c.cap !== null && c.cap < 0) alert = `支出と貯蓄の合計が、手取りを ${yen(-c.cap)} 上回っています。`;
+  else if (c.cap !== null && v.monthly !== null && v.monthly > c.cap) alert = `積み立てる金額が、上限を ${yen(v.monthly - c.cap)} 超えています。`;
+  $("capAlert").textContent = alert;
+  $("capAlert").hidden = !alert;
+}
+
+/* ===== 保存・復元・操作 ===== */
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch (e) { $("saveMsg").textContent = "このブラウザの設定では自動保存できません。閉じる前にメモなどで控えてください。"; }
+}
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (d) Object.keys(DEFAULTS).forEach(k => { if (typeof d[k] === "string") state[k] = d[k]; });
+  } catch (e) { /* 壊れたデータや保存不可の環境では初期値のまま使う */ }
+}
+function fillInputs() {
+  inputs.forEach(i => { i.value = state[i.dataset.key]; });
+}
+
+inputs.forEach(i => {
+  i.addEventListener("input", () => {
+    state[i.dataset.key] = i.value;
+    save();
+    render();
+  });
+  // スクロール中に数字が勝手に変わるのを防ぐ
+  i.addEventListener("wheel", () => i.blur(), { passive: true });
+});
+
+$("btnReset").addEventListener("click", () => {
+  if (!confirm("すべての入力を消去します。元に戻せません。よろしいですか？")) return;
+  state = Object.assign({}, DEFAULTS);
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* 保存不可の環境では消すものがない */ }
+  fillInputs(); render();
+});
+
+load();
+fillInputs();
+render();
+</script>
+</body>
+</html>

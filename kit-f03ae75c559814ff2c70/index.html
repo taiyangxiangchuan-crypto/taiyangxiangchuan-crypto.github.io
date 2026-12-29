@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>積立設計キット</title>
+<style>
+:root{
+  --navy:#10264F; --blue:#1290FF; --ice:#EAF6FF; --input:#FFF7E0; --calc:#E3F2FD;
+  --line:#B0C4DE; --text:#1F2A3D; --muted:#5A6678; --warn:#B3261E;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#F6F9FC;color:var(--text);line-height:1.6;
+  font-family:"Meiryo","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans CJK JP","Noto Sans JP",sans-serif}
+.app{max-width:880px;margin:0 auto;padding:16px}
+.disclaimer{margin:0 0 12px;padding:10px 14px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--navy);font-size:.875rem}
+header{background:var(--navy);color:#fff;padding:18px 20px;border-radius:8px 8px 0 0}
+h1{margin:0;font-size:1.4rem;line-height:1.4}
+header p{margin:6px 0 0;font-size:.875rem;color:#DCE8F8}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px}
+button{font:inherit;font-size:.9375rem;font-weight:bold;min-height:44px;padding:8px 18px;border-radius:6px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+button.primary{background:var(--navy);color:#fff}
+button.danger{border-color:var(--warn);color:var(--warn)}
+button:hover{opacity:.85}
+:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.save{flex-basis:100%;margin:0;font-size:.8125rem;color:var(--muted)}
+section{margin-top:20px;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+h2{margin:0;padding:10px 16px;background:var(--ice);color:var(--navy);font-size:1.05rem;line-height:1.5}
+.lead{margin:0;padding:10px 16px;font-size:.875rem;color:var(--muted);border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:210px minmax(0,1fr) 220px;border-top:1px solid var(--line)}
+.row>label,.row>.label{padding:10px 8px 10px 16px;font-weight:bold;font-size:.9375rem;align-self:center}
+.field{padding:8px;background:var(--input);min-width:0}
+.calc .field{background:var(--calc);color:var(--navy);font-weight:bold;font-size:1.1rem;padding:10px 16px;overflow-wrap:anywhere}
+.note{margin:0;padding:10px 12px;font-size:.8125rem;color:var(--muted);align-self:center}
+.in{display:flex;align-items:center;gap:8px}
+input,textarea{font:inherit;font-size:1rem;width:100%;min-width:0;padding:8px 10px;border:1px solid #C9B98A;border-radius:5px;background:var(--input);color:var(--text)}
+input::placeholder,textarea::placeholder{color:#746B52;opacity:1}
+input[type=number]{text-align:right}
+textarea{display:block;resize:vertical;min-height:72px}
+.unit{white-space:nowrap;font-size:.9375rem}
+.read{display:block;text-align:right;font-size:.875rem;color:var(--navy);font-weight:bold;padding-top:4px}
+.read:empty{display:none}
+.read.err,.alert{color:var(--warn)}
+.alert{margin:0;padding:10px 16px;font-size:.875rem;font-weight:bold;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+.sim{padding:16px;border-top:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--calc);border-radius:6px;padding:12px 14px;min-width:0}
+.stat b{display:block;font-size:.875rem;color:var(--text)}
+.stat span{display:block;font-size:1.45rem;font-weight:bold;color:var(--navy);line-height:1.4;overflow-wrap:anywhere}
+.stat.main{background:var(--navy)}
+.stat.main b,.stat.main span{color:#fff}
+.stat small{display:block;font-size:.8125rem;color:var(--muted);line-height:1.5}
+.goal{margin:12px 0 0;padding:10px 14px;border:1px solid var(--line);border-radius:6px;font-size:.9375rem}
+h3{margin:22px 0 8px;font-size:1rem;color:var(--navy)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.875rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:26px;border-top:3px solid var(--blue)}
+.legend .p i{border-top:3px dashed var(--navy)}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.tip{position:absolute;top:0;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 2px 8px rgba(16,38,79,.18);padding:6px 10px;font-size:.8125rem;white-space:nowrap;line-height:1.6}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.compare .no{background:#F0F2F5}
+.diff{margin-top:10px;padding:14px;border:2px solid var(--blue);border-radius:6px;text-align:center}
+.diff b{font-size:.9375rem}
+.diff span{display:block;font-size:1.9rem;font-weight:bold;color:var(--navy);line-height:1.4;overflow-wrap:anywhere}
+.diff small{font-size:.8125rem;color:var(--muted)}
+.fine{margin:14px 0 0;font-size:.8125rem;color:var(--muted)}
+details{margin-top:14px;font-size:.9375rem}
+summary{cursor:pointer;color:var(--navy);font-weight:bold;padding:8px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.875rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:right}
+th{background:var(--ice);color:var(--navy)}
+.empty{margin:0;color:var(--muted);font-size:.9375rem}
+#sheet{display:none}
+
+@media(max-width:720px){
+  .app{padding:10px}
+  h1{font-size:1.2rem}
+  .row{grid-template-columns:minmax(0,1fr)}
+  .row>label,.row>.label{padding:10px 14px 4px}
+  .row>.field{margin:0 14px;border-radius:5px;padding:0;background:none}
+  .calc>.field{background:var(--calc);padding:8px 12px}
+  .note{padding:4px 14px 10px}
+  .note:empty{padding:0 0 10px}
+  .toolbar button{flex:1 1 auto;padding:8px 10px}
+  .sim{padding:14px}
+  .stats{grid-template-columns:minmax(0,1fr)}
+  .compare .stat{padding:10px}
+  .compare .stat span{font-size:1.15rem}
+  .diff span{font-size:1.6rem}
+}
+
+/* 印刷：画面は隠し、A4用にまとめた #sheet だけを出す */
+@page{size:A4 portrait;margin:10mm}
+@media print{
+  body{background:#fff;font-size:8.5pt;line-height:1.4;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .app{display:none}
+  #sheet{display:block}
+  #sheet h1{background:var(--navy);color:#fff;font-size:13pt;padding:5px 10px}
+  #sheet .d{margin:4px 0 6px;font-size:7.5pt}
+  #sheet .cols{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}
+  #sheet .box{border:1px solid var(--line);break-inside:avoid;margin:0;border-radius:0}
+  #sheet h2{font-size:9.5pt;padding:3px 8px}
+  #sheet dl{margin:0}
+  #sheet dl div{display:grid;grid-template-columns:42% 58%;border-top:1px solid var(--line)}
+  #sheet dt{padding:2px 8px;font-weight:bold}
+  #sheet dd{margin:0;padding:2px 8px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.7em;background:var(--input)}
+  #sheet dd.c{background:var(--calc);color:var(--navy);font-weight:bold}
+  #sheet .wide{margin-top:6px}
+  #sheet .wide.rules dl div{grid-template-columns:25% 75%}
+  #sheet .legend{padding:4px 8px 0;font-size:8pt}
+  #sheet svg{display:block;width:100%;height:auto}
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <p class="disclaimer">このアプリは設計のための道具で、特定の金融商品の購入を勧めるものではありません。想定利回りは計算上の仮定で、将来の成果を保証しません</p>
+  <header>
+    <h1>積立設計キット｜5つの表ワークシート</h1>
+    <p>黄色の欄に自分の数字を入れてください。水色の欄は自動計算です。順番に埋めるだけで設計が完成します。</p>
+  </header>
+  <div class="toolbar">
+    <button type="button" class="primary" id="btnExample">記入例を読み込む</button>
+    <button type="button" id="btnPrint">印刷する</button>
+    <button type="button" class="danger" id="btnReset">リセット</button>
+    <p class="save" id="saveMsg">入力内容は、お使いのブラウザの中だけに自動保存されます。</p>
+  </div>
+
+  <section>
+    <h2>表1｜目的 ― 何のために積み立てるか</h2>
+    <div class="row"><label for="purpose">目的（1つに絞る）</label><div class="field"><input type="text" id="purpose" data-key="purpose"></div><p class="note">例：老後資金＋将来の選択肢を増やす</p></div>
+    <div class="row"><label for="goal">目標金額</label><div class="field"><div class="in"><input type="number" inputmode="numeric" min="0" step="10000" id="goal" data-key="goal"><span class="unit">円</span></div><output class="read" data-read="goal"></output></div><p class="note">決めきれなければ概算でよい</p></div>
+    <div class="row"><label for="when">達成したい時期</label><div class="field"><input type="text" id="when" data-key="when"></div><p class="note">例：35年後</p></div>
+  </section>
+
+  <section>
+    <h2>表2｜期間 ― 何年かけて積み立てるか</h2>
+    <div class="row"><label for="start">開始する年月</label><div class="field"><input type="text" id="start" data-key="start"></div><p class="note">例：2027年1月</p></div>
+    <div class="row"><label for="years">積立期間（年）</label><div class="field"><div class="in"><input type="number" inputmode="decimal" min="1" max="60" step="1" id="years" data-key="years"><span class="unit">年</span></div><output class="read" data-read="years"></output></div><p class="note">表1の時期と合わせる</p></div>
+    <div class="row calc"><span class="label">積立期間（月換算）</span><output class="field" id="oMonths"></output><p class="note">自動計算＝年×12</p></div>
+  </section>
+
+  <section>
+    <h2>表3｜生活防衛資金 ― 先に守りを固める</h2>
+    <div class="row"><label for="living">毎月の生活費</label><div class="field"><div class="in"><input type="number" inputmode="numeric" min="0" step="1000" id="living" data-key="living"><span class="unit">円</span></div><output class="read" data-read="living"></output></div><p class="note">家賃・食費・光熱費など月の支出合計</p></div>
+    <div class="row"><label for="guard">守りたい月数</label><div class="field"><div class="in"><input type="number" inputmode="decimal" min="0" max="120" step="1" id="guard" data-key="guard"><span class="unit">か月分</span></div><output class="read" data-read="guard"></output></div><p class="note">目安は6か月分</p></div>
+    <div class="row calc"><span class="label">必要な生活防衛資金</span><output class="field" id="oNeed"></output><p class="note">自動計算＝生活費×月数</p></div>
+    <div class="row"><label for="savings">今ある預金額</label><div class="field"><div class="in"><input type="number" inputmode="numeric" min="0" step="10000" id="savings" data-key="savings"><span class="unit">円</span></div><output class="read" data-read="savings"></output></div><p class="note"></p></div>
+    <div class="row calc"><span class="label">あと必要な金額</span><output class="field" id="oShort"></output><p class="note">自動計算。これが貯まるまでは積立は少額から</p></div>
+  </section>
+
+  <section>
+    <h2>表4｜毎月の上限 ― 無理なく続く金額</h2>
+    <div class="row"><label for="income">手取り月収</label><div class="field"><div class="in"><input type="number" inputmode="numeric" min="0" step="1000" id="income" data-key="income"><span class="unit">円</span></div><output class="read" data-read="income"></output></div><p class="note"></p></div>
+    <div class="row"><label for="fixed">固定費（家賃・通信など）</label><div class="field"><div class="in"><input type="number" inputmode="numeric" min="0" step="1000" id="fixed" data-key="fixed"><span class="unit">円</span></div><output class="read" data-read="fixed"></output></div><p class="note"></p></div>
+    <div class="row"><label for="variable">変動費の目安（食費など）</label><div class="field"><div class="in"><input type="number" inputmode="numeric" min="0" step="1000" id="variable" data-key="variable"><span class="unit">円</span></div><output class="read" data-read="variable"></output></div><p class="note"></p></div>
+    <div class="row"><label for="reserve">生活防衛資金への貯蓄</label><div class="field"><div class="in"><input type="number" inputmode="numeric" min="0" step="1000" id="reserve" data-key="reserve"><span class="unit">円</span></div><output class="read" data-read="reserve"></output></div><p class="note">表3が満ちたら0にして積立へ回す</p></div>
+    <div class="row calc"><span class="label">積立に回せる上限</span><output class="field" id="oCap"></output><p class="note">自動計算＝手取り−固定費−変動費−貯蓄</p></div>
+    <div class="row"><label for="monthly">実際に積み立てる金額</label><div class="field"><div class="in"><input type="number" inputmode="numeric" min="0" step="1000" id="monthly" data-key="monthly"><span class="unit">円</span></div><output class="read" data-read="monthly"></output></div><p class="note">毎月の金額。上限以下で決める</p></div>
+    <p class="alert" id="capAlert" role="status" hidden></p>
+  </section>
+
+  <section>
+    <h2>積立シミュレーション</h2>
+    <p class="lead">積立額は表4、期間は表2とつながっています。どちらで変えても、もう一方に反映されます。</p>
+    <div class="row"><label for="simMonthly">実際に積み立てる金額</label><div class="field"><div class="in"><input type="number" inputmode="numeric" min="0" step="1000" id="simMonthly" data-key="monthly"><span class="unit">円</span></div><output class="read" data-read="monthly"></output></div><p class="note">毎月の金額（表4と連動）</p></div>
+    <div class="row"><label for="simYears">積立期間（年）</label><div class="field"><div class="in"><input type="number" inputmode="decimal" min="1" max="60" step="1" id="simYears" data-key="years"><span class="unit">年</span></div><output class="read" data-read="years"></output></div><p class="note">表2と連動</p></div>
+    <div class="row"><label for="rate">想定利回り（年率）</label><div class="field"><div class="in"><input type="number" inputmode="decimal" min="0" max="30" step="0.1" id="rate" data-key="rate"><span class="unit">%</span></div><output class="read" data-read="rate"></output></div><p class="note">計算上の仮定。0%や低めの数字でも試す</p></div>
+    <div class="sim">
+      <p class="empty" id="simEmpty">積立額・期間・想定利回りを入れると、ここに結果とグラフが出ます。</p>
+      <div id="simResult" hidden>
+        <div class="stats">
+          <div class="stat"><b>元本合計</b><span id="oPrincipal"></span></div>
+          <div class="stat"><b>運用益</b><span id="oGain"></span></div>
+          <div class="stat main"><b id="oValueLabel">評価額</b><span id="oValue"></span></div>
+        </div>
+        <p class="goal" id="goalMsg" hidden></p>
+
+        <h3>年ごとの元本累計と評価額</h3>
+        <div class="legend"><span><i></i>評価額</span><span class="p"><i></i>元本累計</span></div>
+        <div class="chart" id="chart"></div>
+        <details>
+          <summary>年ごとの数字を表で見る</summary>
+          <div class="scroll"><table><thead><tr><th scope="col">経過</th><th scope="col">元本累計</th><th scope="col">運用益</th><th scope="col">評価額</th></tr></thead><tbody id="yearRows"></tbody></table></div>
+        </details>
+
+        <h3>始めた場合と、始めなかった場合</h3>
+        <div class="compare">
+          <div class="stat"><b>始めた場合</b><span id="oWith"></span><small id="oWithNote"></small></div>
+          <div class="stat no"><b>始めなかった場合</b><span>0円</span><small>積立額0円＝評価額0円。現金のまま置いても増えない</small></div>
+        </div>
+        <div class="diff"><b>差額</b><span id="oDiff"></span><small id="oDiffNote"></small></div>
+
+        <p class="fine">月利＝年率÷12、毎月末に積立額を加算する月次複利の計算です。税金・手数料・物価の変化は含みません。実際の値動きは毎年変わり、元本を下回ることもあります。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>下がった時のルール設計 ― 先に決めておく</h2>
+    <p class="lead">値下がりは必ず来ます。慌てる前に、平常時の自分が決めたルールを文章で固定しておきます。</p>
+    <div class="row"><label for="rule1">ルール1｜見る頻度</label><div class="field"><textarea id="rule1" data-key="rule1" rows="2" placeholder="例：評価額は月1回、記録のときだけ見る"></textarea></div><p class="note">評価額を確認する頻度を決める</p></div>
+    <div class="row"><label for="rule2">ルール2｜止めない条件</label><div class="field"><textarea id="rule2" data-key="rule2" rows="2" placeholder="例：防衛資金が無事な限り、積立は止めない・減らさない"></textarea></div><p class="note">どこまで下がっても積立を続けるか</p></div>
+    <div class="row"><label for="rule3">ルール3｜売る判断の置き方</label><div class="field"><textarea id="rule3" data-key="rule3" rows="2" placeholder="例：売りたくなったら7日置く。目的が変わった時だけ見直す"></textarea></div><p class="note">売りたくなった時の冷却期間</p></div>
+    <div class="row"><label for="rule4">ルール4｜やらないこと</label><div class="field"><textarea id="rule4" data-key="rule4" rows="2" placeholder="例：生活費で買い増ししない。パートナーに黙って売らない"></textarea></div><p class="note">下落時に絶対しないこと</p></div>
+    <div class="row"><label for="motto">下がった時の合言葉</label><div class="field"><input type="text" id="motto" data-key="motto" placeholder="例：ルール通り、いつも通り"></div><p class="note">一言で戻れる言葉をパートナーと共有する</p></div>
+    <div class="row"><label for="shared">共有した日</label><div class="field"><input type="date" id="shared" data-key="shared"></div><p class="note"></p></div>
+    <div class="row"><label for="review">見直し予定日</label><div class="field"><input type="date" id="review" data-key="review"></div><p class="note">年1回、またはライフイベント時に見直す</p></div>
+  </section>
+</main>
+
+<div id="sheet"></div>
+
+<script>
+"use strict";
+/* ===== 計算（画面に依存しない） ===== */
+
+// 月次複利・毎月末積立。年ごと（端数があれば最終月も）の元本累計と評価額を返す
+function simulate(monthly, years, ratePercent) {
+  const months = Math.round(years * 12);
+  const r = ratePercent / 100 / 12;
+  const points = [{ month: 0, principal: 0, value: 0 }];
+  let value = 0;
+  for (let m = 1; m <= months; m++) {
+    value = value * (1 + r) + monthly;
+    if (m % 12 === 0 || m === months) {
+      points.push({ month: m, principal: Math.round(monthly * m), value: Math.round(value) });
+    }
+  }
+  return points;
+}
+
+/* ===== 入力の定義 ===== */
+const STORAGE_KEY = "tsumitate-kit-app-v1";
+const MONEY = { min: 0, max: 1e12, unit: "円" };
+const NUMERIC = {
+  goal: MONEY, living: MONEY, savings: MONEY, income: MONEY,
+  fixed: MONEY, variable: MONEY, reserve: MONEY, monthly: MONEY,
+  years: { min: 1, max: 60, unit: "年" },
+  guard: { min: 0, max: 120, unit: "か月" },
+  rate: { min: 0, max: 30, unit: "%" }
+};
+const DEFAULTS = {
+  purpose: "", goal: "", when: "", start: "", years: "",
+  living: "", guard: "6", savings: "",
+  income: "", fixed: "", variable: "", reserve: "", monthly: "", rate: "5",
+  rule1: "", rule2: "", rule3: "", rule4: "", motto: "", shared: "", review: ""
+};
+const EXAMPLE = {
+  purpose: "老後資金と将来の選択肢を増やす", goal: "30000000", when: "35年後",
+  start: "2027年1月", years: "35",
+  living: "220000", guard: "6", savings: "800000",
+  income: "260000", fixed: "110000", variable: "70000", reserve: "50000", monthly: "30000", rate: "5",
+  rule1: "評価額は月1回、記録のときだけ見る",
+  rule2: "防衛資金が無事な限り、積立は止めない・減らさない",
+  rule3: "売りたくなったら7日置く。目的が変わった時だけ見直す",
+  rule4: "生活費で買い増ししない。パートナーに黙って売らない",
+  motto: "ルール通り、いつも通り", shared: "", review: ""
+};
+
+let state = Object.assign({}, DEFAULTS);
+const $ = id => document.getElementById(id);
+const inputs = Array.from(document.querySelectorAll("[data-key]"));
+
+/* ===== 表示用の整形 ===== */
+const yen = n => (n < 0 ? "−" : "") + Math.abs(Math.round(n)).toLocaleString("ja-JP") + "円";
+const yenOr = n => n === null ? "—" : yen(n);
+const man = n => (Math.round(n / 1000) / 10).toLocaleString("ja-JP") + "万円";
+const span = m => {
+  const y = Math.floor(m / 12), r = m % 12;
+  return (y ? y + "年" : "") + (r ? r + "か月" : "") || "0年";
+};
+const dateText = s => {
+  const p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  return p ? `${p[1]}年${+p[2]}月${+p[3]}日` : s;
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+
+// 未入力・範囲外は null（範囲外は計算に使わず、欄の下に理由を出す）
+function num(key) {
+  if (state[key] === "") return null;
+  const n = Number(state[key]), d = NUMERIC[key];
+  return Number.isFinite(n) && n >= d.min && n <= d.max ? n : null;
+}
+
+function compute() {
+  const v = {};
+  Object.keys(NUMERIC).forEach(k => { v[k] = num(k); });
+  const months = v.years === null ? null : Math.round(v.years * 12);
+  const need = v.living === null || v.guard === null ? null : v.living * v.guard;
+  const short = need === null ? null : Math.max(need - (v.savings || 0), 0);
+  const cap = v.income === null ? null
+    : v.income - (v.fixed || 0) - (v.variable || 0) - (v.reserve || 0);
+  const ready = v.monthly !== null && v.years !== null && v.rate !== null;
+  const points = ready ? simulate(v.monthly, v.years, v.rate) : null;
+  return { v, months, need, short, cap, points, last: points && points[points.length - 1] };
+}
+
+function goalText(c) {
+  if (!c.last || !c.v.goal) return "";
+  const d = c.last.value - c.v.goal;
+  return d >= 0
+    ? `目標金額 ${yen(c.v.goal)} に届く計算です（目標より ${yen(d)} 多い）。想定利回りどおりに増えた場合の目安です。`
+    : `目標金額 ${yen(c.v.goal)} まで、あと ${yen(-d)} 足りない計算です。金額・期間・目標のどれを見直すかの目安にしてください。`;
+}
+
+/* ===== グラフ（SVG） ===== */
+function niceStep(max, count) {
+  const raw = max / count, p = Math.pow(10, Math.floor(Math.log10(raw)));
+  return [1, 2, 2.5, 5, 10].find(k => k * p >= raw) * p;
+}
+function chartGeometry(points, W, H) {
+  const pad = { l: 66, r: 16, t: 28, b: 40 };
+  const maxV = Math.max(points[points.length - 1].value, 1);
+  const step = maxV <= 1 ? 1 : niceStep(maxV, 5);
+  const top = Math.ceil(maxV / step) * step;
+  const total = points[points.length - 1].month;
+  return {
+    pad, W, H, step, top, total,
+    x: m => pad.l + (W - pad.l - pad.r) * m / total,
+    y: v => H - pad.b - (H - pad.t - pad.b) * v / top
+  };
+}
+function chartSvg(points, W, H) {
+  const g = chartGeometry(points, W, H), last = points[points.length - 1];
+  const f = n => n.toFixed(1);
+  const path = k => points.map((p, i) => (i ? "L" : "M") + f(g.x(p.month)) + " " + f(g.y(p[k]))).join("");
+  const x0 = f(g.x(0)), xe = g.x(last.month), y0 = f(g.y(0));
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${span(last.month)}後の元本累計は${yen(last.principal)}、評価額は${yen(last.value)}" font-size="12" fill="#5A6678">`;
+  if (last.value > 0) {
+    for (let i = 0; i * g.step <= g.top + 0.5; i++) {
+      const v = i * g.step, y = f(g.y(v));
+      s += `<line x1="${x0}" x2="${f(W - g.pad.r)}" y1="${y}" y2="${y}" stroke="#DDE6F0"/>`
+         + `<text x="${g.pad.l - 8}" y="${f(g.y(v) + 4)}" text-anchor="end">${v ? man(v) : "0円"}</text>`;
+    }
+  }
+  const years = g.total / 12;
+  const maxTicks = Math.max(2, Math.floor((W - g.pad.l - g.pad.r) / 48));
+  const ys = [1, 2, 5, 10, 20, 30].find(k => years / k <= maxTicks) || 30;
+  for (let y = 0; y <= years; y += ys) {
+    s += `<text x="${f(g.x(y * 12))}" y="${H - g.pad.b + 18}" text-anchor="middle">${y}年</text>`;
+  }
+  s += `<text x="${f((g.pad.l + W - g.pad.r) / 2)}" y="${H - 5}" text-anchor="middle">積立を始めてからの年数</text>`
+     + `<path d="${path("value")}L${f(xe)} ${y0}L${x0} ${y0}Z" fill="#1290FF" fill-opacity=".1"/>`
+     + `<line x1="${x0}" x2="${f(W - g.pad.r)}" y1="${y0}" y2="${y0}" stroke="#8A97A8"/>`
+     + `<path d="${path("principal")}" fill="none" stroke="#10264F" stroke-width="2" stroke-dasharray="6 4"/>`
+     + `<path d="${path("value")}" fill="none" stroke="#1290FF" stroke-width="2.5" stroke-linejoin="round"/>`
+     + `<g class="cross" visibility="hidden"><line y1="${g.pad.t}" y2="${y0}" stroke="#8A97A8"/></g>`;
+  const label = (y, t) => `<text x="${f(xe + 6)}" y="${f(y)}" text-anchor="end" font-weight="bold" fill="#10264F" stroke="#fff" stroke-width="3" paint-order="stroke">${t}</text>`;
+  const yv = g.y(last.value), yp = g.y(last.principal);
+  s += `<circle cx="${f(xe)}" cy="${f(yp)}" r="4.5" fill="#10264F" stroke="#fff" stroke-width="2"/>`
+     + `<circle cx="${f(xe)}" cy="${f(yv)}" r="4.5" fill="#1290FF" stroke="#fff" stroke-width="2"/>`
+     + label(yv - 11, "評価額 " + man(last.value));
+  // 元本側は線の下に置く。終点どうしや横軸と近い時は重なるので省く（凡例と数字で読める）
+  if (yp - yv > 20 && g.y(0) - yp > 44) s += label(yp + 32, "元本 " + man(last.principal));
+  return s + "</svg>";
+}
+function drawChart(points) {
+  const box = $("chart"), W = Math.max(box.clientWidth, 260), H = W < 500 ? 270 : 330;
+  box.innerHTML = chartSvg(points, W, H) + '<div class="tip" hidden></div>';
+  const svg = box.querySelector("svg"), cross = box.querySelector(".cross"), tip = box.querySelector(".tip");
+  const g = chartGeometry(points, W, H);
+  const show = e => {
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width;
+    const p = points.reduce((a, b) => Math.abs(g.x(b.month) - px) < Math.abs(g.x(a.month) - px) ? b : a);
+    const x = g.x(p.month);
+    cross.setAttribute("visibility", "visible");
+    cross.firstChild.setAttribute("x1", x);
+    cross.firstChild.setAttribute("x2", x);
+    tip.hidden = false;
+    tip.innerHTML = `<b>${span(p.month)}</b><br>評価額 ${yen(p.value)}<br>元本累計 ${yen(p.principal)}`;
+    const left = x > W / 2 ? x - tip.offsetWidth - 10 : x + 10;
+    tip.style.left = Math.max(0, Math.min(left, W - tip.offsetWidth)) + "px";
+  };
+  svg.addEventListener("pointermove", show);
+  svg.addEventListener("pointerdown", show);
+  svg.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
+}
+
+/* ===== 画面の更新 ===== */
+function render() {
+  const c = compute(), v = c.v;
+  document.querySelectorAll("[data-read]").forEach(o => {
+    const k = o.dataset.read, d = NUMERIC[k], bad = state[k] !== "" && v[k] === null;
+    o.classList.toggle("err", bad);
+    o.textContent = bad
+      ? (d === MONEY ? "0円以上、1兆円以下で入れてください" : `${d.min}〜${d.max}${d.unit}で入れてください`)
+      : d === MONEY && v[k] !== null ? yen(v[k]) : "";
+  });
+  $("oMonths").textContent = c.months === null ? "—" : c.months + "か月";
+  $("oNeed").textContent = yenOr(c.need);
+  $("oShort").textContent = yenOr(c.short);
+  $("oCap").textContent = yenOr(c.cap);
+
+  let alert = "";
+  if (c.cap !== null && c.cap < 0) alert = `支出と貯蓄の合計が、手取りを ${yen(-c.cap)} 上回っています。`;
+  else if (c.cap !== null && v.monthly !== null && v.monthly > c.cap) alert = `積み立てる金額が、上限を ${yen(v.monthly - c.cap)} 超えています。`;
+  $("capAlert").textContent = alert;
+  $("capAlert").hidden = !alert;
+
+  $("simEmpty").hidden = !!c.points;
+  $("simResult").hidden = !c.points;
+  if (c.points) {
+    const L = c.last, gain = L.value - L.principal;
+    $("oPrincipal").textContent = yen(L.principal);
+    $("oGain").textContent = yen(gain);
+    $("oValueLabel").textContent = `評価額（${span(L.month)}後）`;
+    $("oValue").textContent = $("oWith").textContent = $("oDiff").textContent = yen(L.value);
+    $("oWithNote").textContent = `毎月${yen(v.monthly)}を${span(L.month)}、年率${v.rate}%と仮定`;
+    $("oDiffNote").textContent = `内訳：自分で積み立てた元本 ${yen(L.principal)} ＋ 運用益 ${yen(gain)}（仮定）`;
+    const t = goalText(c);
+    $("goalMsg").textContent = t;
+    $("goalMsg").hidden = !t;
+    $("yearRows").innerHTML = c.points.slice(1).map(p =>
+      `<tr><td>${span(p.month)}</td><td>${yen(p.principal)}</td><td>${yen(p.value - p.principal)}</td><td>${yen(p.value)}</td></tr>`).join("");
+    drawChart(c.points);
+  }
+  renderSheet(c);
+}
+
+/* 印刷用シート。入力のたびに作り直すので、ブラウザの印刷メニューからでも同じ内容になる */
+function renderSheet(c) {
+  const v = c.v, s = state, L = c.last;
+  const num1 = (n, u) => n === null ? "" : n + u;
+  const money = n => n === null ? "" : yen(n);
+  const box = (title, rows, cls) => `<section class="box ${cls || ""}"><h2>${title}</h2><dl>`
+    + rows.map(r => `<div><dt>${r[0]}</dt><dd${r[2] ? ' class="c"' : ""}>${esc(r[1])}</dd></div>`).join("") + "</dl></section>";
+  let h = "<h1>積立設計キット</h1><p class=\"d\">" + esc(document.querySelector(".disclaimer").textContent) + "</p><div class=\"cols\">"
+    + box("表1｜目的", [["目的", s.purpose], ["目標金額", money(v.goal)], ["達成したい時期", s.when]])
+    + box("表2｜期間", [["開始する年月", s.start], ["積立期間（年）", num1(v.years, "年")], ["積立期間（月換算）", num1(c.months, "か月"), 1]])
+    + box("表3｜生活防衛資金", [["毎月の生活費", money(v.living)], ["守りたい月数", num1(v.guard, "か月分")],
+        ["必要な生活防衛資金", money(c.need), 1], ["今ある預金額", money(v.savings)], ["あと必要な金額", money(c.short), 1]])
+    + box("表4｜毎月の上限", [["手取り月収", money(v.income)], ["固定費", money(v.fixed)], ["変動費の目安", money(v.variable)],
+        ["生活防衛資金への貯蓄", money(v.reserve)], ["積立に回せる上限", money(c.cap), 1], ["実際に積み立てる金額", money(v.monthly)]])
+    + "</div>";
+  if (L) {
+    const goal = goalText(c);
+    h += box("積立シミュレーション", [
+      ["条件", `毎月${yen(v.monthly)}・${span(L.month)}・想定利回り 年率${v.rate}%（月次複利、税金・手数料は含まない）`],
+      ["元本合計", yen(L.principal), 1], ["運用益", yen(L.value - L.principal), 1], ["評価額", yen(L.value), 1],
+      ["始めなかった場合との差額", `${yen(L.value)}（始めなかった場合は積立額0円＝評価額0円）`, 1]
+    ].concat(goal ? [["目標との比較", goal, 1]] : []), "wide rules")
+      + '<section class="box wide"><div class="legend"><span><i></i>評価額</span><span class="p"><i></i>元本累計</span></div>'
+      + chartSvg(c.points, 760, 210) + "</section>";
+  }
+  h += box("下がった時のルール", [["ルール1｜見る頻度", s.rule1], ["ルール2｜止めない条件", s.rule2],
+    ["ルール3｜売る判断の置き方", s.rule3], ["ルール4｜やらないこと", s.rule4], ["下がった時の合言葉", s.motto],
+    ["共有した日", dateText(s.shared)], ["見直し予定日", dateText(s.review)]], "wide rules");
+  $("sheet").innerHTML = h;
+}
+
+/* ===== 保存・復元・操作 ===== */
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch (e) { $("saveMsg").textContent = "このブラウザの設定では自動保存できません。閉じる前に印刷などで控えてください。"; }
+}
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (d) Object.keys(DEFAULTS).forEach(k => { if (typeof d[k] === "string") state[k] = d[k]; });
+  } catch (e) { /* 壊れたデータや保存不可の環境では初期値のまま使う */ }
+}
+function fit(t) {
+  t.style.height = "auto";
+  t.style.height = t.scrollHeight + 2 + "px";
+}
+function fillInputs() {
+  inputs.forEach(i => { i.value = state[i.dataset.key]; if (i.tagName === "TEXTAREA") fit(i); });
+}
+
+inputs.forEach(i => {
+  i.addEventListener("input", () => {
+    state[i.dataset.key] = i.value;
+    inputs.forEach(o => { if (o !== i && o.dataset.key === i.dataset.key) o.value = i.value; });
+    if (i.tagName === "TEXTAREA") fit(i);
+    save();
+    render();
+  });
+  // スクロール中に数字が勝手に変わるのを防ぐ
+  if (i.type === "number") i.addEventListener("wheel", () => i.blur(), { passive: true });
+});
+
+$("btnExample").addEventListener("click", () => {
+  const own = Object.keys(DEFAULTS).some(k => state[k] !== DEFAULTS[k] && state[k] !== EXAMPLE[k]);
+  if (own && !confirm("今の入力内容を記入例で上書きします。よろしいですか？")) return;
+  state = Object.assign({}, EXAMPLE);
+  fillInputs(); save(); render();
+});
+$("btnPrint").addEventListener("click", () => window.print());
+$("btnReset").addEventListener("click", () => {
+  if (!confirm("すべての入力を消去します。元に戻せません。よろしいですか？")) return;
+  state = Object.assign({}, DEFAULTS);
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* 保存不可の環境では消すものがない */ }
+  fillInputs(); render();
+});
+
+let lastWidth = window.innerWidth;
+window.addEventListener("resize", () => {
+  if (window.innerWidth === lastWidth) return;
+  lastWidth = window.innerWidth;
+  document.querySelectorAll("textarea").forEach(fit);
+  render();
+});
+
+load();
+fillInputs();
+render();
+</script>
+</body>
+</html>
